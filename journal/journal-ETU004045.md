@@ -19,7 +19,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 11h21 | 0 | Separation en controller et modele | `c8811f1` | Page toujours fonctionnelle | RIEN |
-| 2 | | | | | | |
+| 2 | 18/12 11h33 | 1 | Creation de la fonction traitement de formulaire | `acb9911` | RIEN | RIEN |
 | 3 | | | | | | |
 
 ## Relectures croisées
