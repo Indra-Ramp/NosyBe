@@ -29,8 +29,8 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Réponses aux questions
 
-1. 
-2. 
+1. arrivee_1 < depart_2 ET depart_1 > arrivee_2
+2. Par exemple, si la fin de la reservation d'un bungalow est aujourd'hui, le bungalow est donc libere aujourd'hui. Des nouveaux membres peuvent entrer dans le bungalow des le moment ou les anciens membres partent. Donc la disponibilte accepte une arrivee le jour d'un depart.
 
 ## Bogue le plus instructif
 
