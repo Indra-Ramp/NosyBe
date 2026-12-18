@@ -28,7 +28,7 @@ class ReservationController {
     private static function devisMoi() {
         $data = ReservationController::demande();
         $model = new Reservation();
-        $message = $model->valider($data);
+        $message = $model->validerDate($data);
         // echo $message;
         if($message !== null) {
             HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
