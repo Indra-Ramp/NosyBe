@@ -3,17 +3,17 @@
 namespace Bungalows\controllers;
 
 use Bungalows\controllers\HomeController;
-
+use Bungalows\model\Bungalow;
 use Bungalows\model\Reservation;
 use Flight;
 
 class ReservationController {
     public static function devis() {
         // Ity no ampiasaina amin'ilay formulaire
-        $demande = $this->demande();
+        $demande = ReservationController::demande();
 
-        $this->traiterDevis($demande);
-        $this->devisMoi();
+        ReservationController::devisMoi();
+        ReservationController::traiterDevis($demande);
     }
 
     /** Lit les champs du formulaire de demande de séjour. */
@@ -44,7 +44,7 @@ class ReservationController {
         }
     }
     
-    private function bungalowExiste(int $id): bool{
+    private static function bungalowExiste(int $id): bool{
         foreach ((new Bungalow())->all() as $bungalow) {
             if ((int) $bungalow['id'] === $id) {
                 return true;
@@ -54,7 +54,7 @@ class ReservationController {
         return false;
     }
 
-    private function estDisponible(array $demande): bool{
+    private static function estDisponible(array $demande): bool{
         return (new Reservation())->estDisponible(
             $demande['id_bungalow'],
             $demande['arrivee'],
@@ -62,16 +62,17 @@ class ReservationController {
         );
     }
 
-    public function traiterDevis(array $demande) : void{
+    public static function traiterDevis(array $demande) : void{
         $erreurs = [];
         $lignes = [];
         $reservable = false;
+        $reservation = new Reservation();
 
-        if ($this->validerDate($demande)) {
+        if ($reservation->validerDate($demande) !== null) {
             $erreurs[] = "Veuillez fournir un bungalow et des dates valides.";
-        } elseif (!$this->bungalowExiste($demande['id_bungalow'])) {
+        } elseif (!ReservationController::bungalowExiste($demande['id_bungalow'])) {
             $erreurs[] = "Le bungalow demandé n'existe pas.";
-        } elseif (!$this->estDisponible($demande)) {
+        } elseif (!ReservationController::estDisponible($demande)) {
             $erreurs[] = "Ce bungalow est indisponible pour cette période.";
         } else {
             $reservable = true;
@@ -92,10 +93,4 @@ class ReservationController {
         ]);
     }
 
-    private function validerDate(array $demande): bool {
-        return $demande['id_bungalow'] > 0
-            && !empty($demande['arrivee'])
-            && !empty($demande['depart'])
-            && $demande['depart'] > $demande['arrivee'];
-    }
 }
