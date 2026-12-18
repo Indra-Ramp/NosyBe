@@ -31,6 +31,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 11 | 18/12 16h06 | 2 | Recuperation du pourcentage (R5) | `bc33473` | | |
 | 12 | 18/12 16h20 | 3 | Reservation | `aad26a8` |  |  |
 | 13 | 18/12 16H29 | 3 | Annulation | `78f163e` |  |  |
+| 14 | 18/12 16h39 | 3 | Concurrence | `8928a58` | | |
 ## Relectures croisées
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.

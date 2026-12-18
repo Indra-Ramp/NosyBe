@@ -20,8 +20,8 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 |---|---|---|---|---|---|---|---|
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
 | 1 | 15h30 | Gemini | Correction de mon SQL pour la verification du sejour min | gardee | | relecture + explication IA | `f071ac5` |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| 2 | 16h29 | Copilot | Realisation de la fonction de la reservation et annulation | Gardee | | | `78f163e` |
+| 3 | 16h40 | Copilot | Generation de concurrence.php | Generez le script concurrence.php | Gardee | | |
 
 ## Bilan personnel (trois à cinq lignes)
 
