@@ -6,6 +6,7 @@ use Bungalows\Dates;
 use DateTimeImmutable;
 
     class Reservation extends BaseModel {
+        private static int $MAX_NB_NUIT = 30;
         public function all() {
             return $this->query("SELECT r.*, b.nom AS bungalow FROM reservation r JOIN bungalow b ON b.id = r.id_bungalow ORDER BY r.arrivee, r.id")->fetchAll();
         }
@@ -25,6 +26,9 @@ use DateTimeImmutable;
             if(Dates::ecartJours($payload['arrivee'], $payload['depart']) < 0) {
                 return "La date de depart doit etre apres l'arrivee";
             }
+            if(Dates::nuits($payload['arrivee'], $payload['depart']) > Reservation::$MAX_NB_NUIT) {
+                return "La duree du sejour ne doit pas depasser " . Reservation::$MAX_NB_NUIT . " nuits";
+            } 
             return null;
         }
 

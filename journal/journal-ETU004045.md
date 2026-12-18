@@ -21,6 +21,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 1 | 18/12 11h21 | 0 | Separation en controller et modele | `c8811f1` | Page toujours fonctionnelle | RIEN |
 | 2 | 18/12 11h33 | 1 | Creation de la fonction traitement de formulaire | `acb9911` | RIEN | RIEN |
 | 3 | 18/12 12h02 | 1 | Controle des dates (R1) | `8ac0608` | arrivee = hier, depart <= arrivee, date vide | Le message d'erreur s'affiche |
+| 4 | 18/12 12h30 | 1 | Controle de nombres (R3 et R4 pour la necessite d'au moins un adulte) | `4b85534` | saisie correcte, 0 adulte, 5 personnes pour Ylang (3 places), 1 adulte + 2 enfants pour Ylang (accepte car 2 enfants -> une place) | Le message d'erreur s'affiche |
 
 ## Relectures croisées
 
