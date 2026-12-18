@@ -10,6 +10,9 @@ use Flight;
 class ReservationController {
     public static function devis() {
         // Ity no ampiasaina amin'ilay formulaire
+        $demande = $this->demande();
+
+        $this->traiterDevis($demande);
         $this->devisMoi();
     }
 
