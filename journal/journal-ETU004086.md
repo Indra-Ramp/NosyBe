@@ -22,7 +22,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 10h57| 0 | Gitignore | `14d934a` | | |
 | 3 | 18/12 11h20| 0 | Journal pour les deux binomes | `e592505` | | |
 | 4 | 18/12 10h48| 1 | Validation de reservation | `b1f2661` | | |
-| 5 | 18/12 10h48| 2 | | `` | | |
+| 5 | 18/12 10h48| 1 | Disponibilites | `5c78164` | | |
 | 6 | 18/12 10h48| 2 | | `` | | |
 | 7 | 18/12 10h48| 2 | | `` | | |
 | 8 | 18/12 10h48| 0 | | `` | | |
