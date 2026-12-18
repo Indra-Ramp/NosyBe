@@ -13,7 +13,7 @@ class ReservationController {
         $demande = ReservationController::demande();
 
         // ReservationController::traiterDevis($demande);
-        $erreurs = [];
+        // $erreurs = [];
         $lignes = [];
         $reservable = false;
         $reservation = new Reservation();
@@ -34,12 +34,15 @@ class ReservationController {
         if ($reservation->validerDate($demande) !== null) {
             $message = "Veuillez fournir un bungalow et des dates valides.";
             HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
+            return;
         } elseif (!ReservationController::bungalowExiste($demande['id_bungalow'])) {
             $message = "Le bungalow demandé n'existe pas.";
             HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
+            return;
         } elseif (!ReservationController::estDisponible($demande)) {
             $message = "Ce bungalow est indisponible pour cette période.";
             HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
+            return;
         } else {
             $reservable = true;
             $lignes[] = ['Disponibilité', 'Bungalow disponible'];
@@ -54,9 +57,9 @@ class ReservationController {
                 'detail' => [],
                 'reservable' => $reservable
             ],
-            'message' => null
+            'message' => ['type' => 'ok', 'texte' => 'Demande acceptable']
         ]);
-        ReservationController::devisMoi();
+        // ReservationController::devisMoi();
     }
 
     /** Lit les champs du formulaire de demande de séjour. */
