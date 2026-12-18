@@ -118,4 +118,28 @@ class Tarification extends BaseModel {
         $amount = ($prixBase * $prixSaison * $prixWeekend) / 10000;
         return (int) round($amount, 0, PHP_ROUND_HALF_UP);
     }
+
+    public function calculerSejour(int $prixBase, string $arrivee, string $depart, int $adultes, string $email, string $jour): array {
+        $nuits = Dates::nuits($arrivee, $depart);
+        $detail = [];
+        $sousTotal = 0;
+        foreach ($nuits as $nuit) {
+            $prix = $this->getPrixNuit($nuit, $prixBase);
+            $detail[] = ['nuit' => $nuit, 'prix' => $prix];
+            $sousTotal += $prix;
+        }
+
+        $longueDuree = $this->calculerRemiseLongueDuree($sousTotal, count($nuits));
+        $fidelite = $this->calculerRemiseFidelite($sousTotal, $email, $jour, $nuits);
+        $remise = $this->choisirRemise($sousTotal, $longueDuree, $fidelite);
+        $net = $sousTotal - $remise['montant'];
+        $taxe = $this->calculerTaxe($adultes, count($nuits));
+
+        return [
+            'nuits' => count($nuits), 'detail' => $detail,
+            'sous_total' => $sousTotal, 'remise' => $remise,
+            'net' => $net, 'taxe' => $taxe,
+            'acompte' => $this->calculerAcompte($net, $arrivee, $jour),
+        ];
+    }
 }
