@@ -22,12 +22,12 @@ class ReservationController {
         $model = new Reservation();
         $message = $model->validerDate($data);
         // echo $message;
-        if($message !== null) {
+        if ($message !== null) {
             HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
             return;
         }
         $message = $model->validerCapacite($data);
-        if($message !== null) {
+        if ($message !== null) {
             HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
             return;
         }
@@ -43,9 +43,13 @@ class ReservationController {
             $message = "Ce bungalow est indisponible pour cette période.";
             HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
             return;
-        } else {
-            $reservable = true;
-            $lignes[] = ['Disponibilité', 'Bungalow disponible'];
+        }
+        $reservable = true;
+        $lignes[] = ['Disponibilité', 'Bungalow disponible'];
+        $message = $model->validerSejourMin($data);
+        if ($message !== null) {
+            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
+            return;
         }
 
         $home = new HomeController();
@@ -81,16 +85,16 @@ class ReservationController {
         $model = new Reservation();
         $message = $model->validerDate($data);
         // echo $message;
-        if($message !== null) {
+        if ($message !== null) {
             HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
         }
         $message = $model->validerCapacite($data);
-        if($message !== null) {
+        if ($message !== null) {
             HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
         }
     }
-    
-    private static function bungalowExiste(int $id): bool{
+
+    private static function bungalowExiste(int $id): bool {
         foreach ((new Bungalow())->all() as $bungalow) {
             if ((int) $bungalow['id'] === $id) {
                 return true;
@@ -100,7 +104,7 @@ class ReservationController {
         return false;
     }
 
-    private static function estDisponible(array $demande): bool{
+    private static function estDisponible(array $demande): bool {
         return (new Reservation())->estDisponible(
             $demande['id_bungalow'],
             $demande['arrivee'],
@@ -108,7 +112,7 @@ class ReservationController {
         );
     }
 
-    public static function traiterDevis(array $demande) : void{
+    public static function traiterDevis(array $demande): void {
         $erreurs = [];
         $lignes = [];
         $reservable = false;
@@ -138,5 +142,4 @@ class ReservationController {
             'message' => null
         ]);
     }
-
 }

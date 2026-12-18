@@ -52,7 +52,13 @@ use DateTimeImmutable;
         }
 
         public function validerSejourMin(array $payload) {
-            
+            $nuits = Dates::nuits($payload['arrivee'], $payload['depart']);
+            $sejour = new Sejour();
+            $sejourMin = $sejour->getSejourMin($nuits);
+            if(count($nuits) < $sejourMin) {
+                return "Le nombre de nuits minimal est de " . $sejourMin . " pour cette date";
+            }
+            return null;
         }
 
         public function estDisponible(int $idBungalow, string $arrivee, string $depart, ?string $idReservation = null): bool {
@@ -67,11 +73,11 @@ use DateTimeImmutable;
                     UNION ALL 
                     SELECT f.id FROM fermeture f WHERE f.id_bungalow = :id_fermeture
                                                 AND f.debut < :depart_fermeture
-                                                AND f.fin > :arrivee_fermeture )
+                                                AND f.fin > :arrivee_fermeture 
                                                 AND (:ignorer_null IS NULL
-                                                OR r.id = :ignorer_id) AS conflits";
+                                                OR f.id = :ignorer_id)) AS conflits";
 
-            $resultat = $resultat = $this->query($sql, [
+            $resultat = $this->query($sql, [
                 'id_reservation' => $idBungalow,
                 'depart_reservation' => $depart,
                 'arrivee_reservation' => $arrivee,
