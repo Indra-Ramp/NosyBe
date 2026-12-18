@@ -49,6 +49,7 @@ use DateTimeImmutable;
                 return "Le total des membres depassent la capacite du bungalow";
             }
             return null;
+        }
         public function estDisponible(int $idBungalow, string $arrivee, string $depart): bool {
             $sql = "SELECT COUNT(*) FROM (
                     SELECT r.id FROM reservation r WHERE r.id_bungalow = :id_reservation
@@ -68,7 +69,7 @@ use DateTimeImmutable;
                 ':id_fermeture' => $idBungalow,
                 ':depart_fermeture' => $depart,
                 ':arrivee_fermeture' => $arrivee
-            ])->fetch;
+            ])->fetch();
 
             return (int) $resultat['total'] == 0;
         }
