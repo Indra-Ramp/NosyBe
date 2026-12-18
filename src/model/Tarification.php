@@ -72,7 +72,7 @@
                 $pourcentage = $pourcentageFidelite;
             }
 
-            // 3 - Arrondi a l'Ar
+            // Arrondi a l'Ar
             $montant = intdiv($sousTotal * $pourcentage + 50, 100);
 
             return ['type' => $type, 'pourcentage' => $pourcentage,'montant' => $montant];
