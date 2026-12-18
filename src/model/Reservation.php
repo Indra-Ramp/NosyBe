@@ -26,7 +26,7 @@ use DateTimeImmutable;
             if(Dates::ecartJours($payload['arrivee'], $payload['depart']) < 0) {
                 return "La date de depart doit etre apres l'arrivee";
             }
-            if(Dates::nuits($payload['arrivee'], $payload['depart']) > Reservation::$MAX_NB_NUIT) {
+            if(count(Dates::nuits($payload['arrivee'], $payload['depart'])) > Reservation::$MAX_NB_NUIT) {
                 return "La duree du sejour ne doit pas depasser " . Reservation::$MAX_NB_NUIT . " nuits";
             } 
             return null;
@@ -51,24 +51,24 @@ use DateTimeImmutable;
             return null;
         }
         public function estDisponible(int $idBungalow, string $arrivee, string $depart): bool {
-            $sql = "SELECT COUNT(*) FROM (
+            $sql = "SELECT COUNT(*) AS total FROM (
                     SELECT r.id FROM reservation r WHERE r.id_bungalow = :id_reservation
-                                                    AND r.statut = `CONFIRMEE`
+                                                    AND r.statut = 'CONFIRMEE'
                                                     AND r.arrivee < :depart_reservation
-                                                    AND r.depart > :arrivee_reservation)
+                                                    AND r.depart > :arrivee_reservation
                     UNION ALL 
                     SELECT f.id FROM fermeture f WHERE f.id_bungalow = :id_fermeture
                                                 AND f.debut < :depart_fermeture
                                                 AND f.fin > :arrivee_fermeture ) AS conflits";
 
             $resultat = $resultat = $this->query($sql, [
-                ':id_reservation' => $idBungalow,
-                ':depart_reservation' => $depart,
-                ':arrivee_reservation' => $arrivee,
+                'id_reservation' => $idBungalow,
+                'depart_reservation' => $depart,
+                'arrivee_reservation' => $arrivee,
 
-                ':id_fermeture' => $idBungalow,
-                ':depart_fermeture' => $depart,
-                ':arrivee_fermeture' => $arrivee
+                'id_fermeture' => $idBungalow,
+                'depart_fermeture' => $depart,
+                'arrivee_fermeture' => $arrivee
             ])->fetch();
 
             return (int) $resultat['total'] == 0;

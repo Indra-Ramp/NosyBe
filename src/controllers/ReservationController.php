@@ -12,8 +12,51 @@ class ReservationController {
         // Ity no ampiasaina amin'ilay formulaire
         $demande = ReservationController::demande();
 
+        // ReservationController::traiterDevis($demande);
+        $erreurs = [];
+        $lignes = [];
+        $reservable = false;
+        $reservation = new Reservation();
+
+        $data = ReservationController::demande();
+        $model = new Reservation();
+        $message = $model->validerDate($data);
+        // echo $message;
+        if($message !== null) {
+            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
+            return;
+        }
+        $message = $model->validerCapacite($data);
+        if($message !== null) {
+            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
+            return;
+        }
+        if ($reservation->validerDate($demande) !== null) {
+            $message = "Veuillez fournir un bungalow et des dates valides.";
+            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
+        } elseif (!ReservationController::bungalowExiste($demande['id_bungalow'])) {
+            $message = "Le bungalow demandé n'existe pas.";
+            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
+        } elseif (!ReservationController::estDisponible($demande)) {
+            $message = "Ce bungalow est indisponible pour cette période.";
+            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
+        } else {
+            $reservable = true;
+            $lignes[] = ['Disponibilité', 'Bungalow disponible'];
+        }
+
+        $home = new HomeController();
+        $home->page([
+            'saisie' => $demande,
+            'jour' => $home->jourDuFormulaire(),
+            'resultat' => [
+                'lignes' => $lignes,
+                'detail' => [],
+                'reservable' => $reservable
+            ],
+            'message' => null
+        ]);
         ReservationController::devisMoi();
-        ReservationController::traiterDevis($demande);
     }
 
     /** Lit les champs du formulaire de demande de séjour. */
