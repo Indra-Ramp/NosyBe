@@ -20,7 +20,12 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 10h48| 0 | Insertion de la base du projet | `13cdB3e` | | |
 | 2 | 18/12 10h57| 0 | Gitignore | `14d934a` | | |
-| 3 | 18/12 10h48| 0 | Journal pour les deux binomes | `e592505` | | |
+| 3 | 18/12 11h20| 0 | Journal pour les deux binomes | `e592505` | | |
+| 3 | 18/12 10h48| 0 | | `` | | |
+| 3 | 18/12 10h48| 0 | | `` | | |
+| 3 | 18/12 10h48| 0 | | `` | | |
+| 3 | 18/12 10h48| 0 | | `` | | |
+| 3 | 18/12 10h48| 0 | | `` | | |
 
 ## Relectures croisées
 
