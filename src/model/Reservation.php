@@ -89,6 +89,87 @@ use Throwable;
             return (int) $resultat['total'] === 0;
         }
 
+        public function annuler(int $id, string $jour): array {
+            if (Dates::lire($jour) === null) {
+                return ['ok' => false, 'message' => 'Date d’annulation invalide.'];
+            }
+
+            $this->db->exec('BEGIN IMMEDIATE');
+
+            try {
+                $reservation = $this->query(
+                    'SELECT * FROM reservation WHERE id = :id',
+                    ['id' => $id]
+                )->fetch();
+
+                if (!$reservation) {
+                    $this->db->rollBack();
+                    return ['ok' => false, 'message' => 'Réservation inconnue.'];
+                }
+
+                if ($reservation['statut'] === 'ANNULEE') {
+                    $this->db->rollBack();
+                    return ['ok' => false, 'message' => 'Cette réservation est déjà annulée.'];
+                }
+
+                if ($jour >= $reservation['depart']) {
+                    $this->db->rollBack();
+                    return ['ok' => false, 'message' => 'Impossible d’annuler un séjour terminé.'];
+                }
+
+                $joursAvant = Dates::ecartJours($jour, $reservation['arrivee']);
+                $saison = (new Saison())->getSaison($reservation['arrivee']);
+                $hauteSaison = $saison['label'] === 'Haute';
+
+                $seuil7 = $hauteSaison ? 14 : 7;
+                $seuil14 = $hauteSaison ? 28 : 14;
+                $seuil2 = $hauteSaison ? 4 : 2;
+
+                $pourcentage = 100;
+                if ($joursAvant >= $seuil14) {
+                    $pourcentage = 0;
+                } elseif ($joursAvant >= $seuil7) {
+                    $pourcentage = 30;
+                } elseif ($joursAvant >= $seuil2) {
+                    $pourcentage = 70;
+                }
+
+                $net = (int) $reservation['net'];
+                $verse = (int) $reservation['verse'];
+                $penalite = intdiv($net * $pourcentage + 50, 100);
+                $remboursement = max(0, $verse - $penalite);
+
+                $stmt = $this->db->prepare(
+                    'UPDATE reservation
+                     SET statut = \'ANNULEE\', penalite = :penalite,
+                         remboursement = :remboursement, annulee_le = :jour
+                     WHERE id = :id'
+                );
+                $stmt->execute([
+                    'penalite' => $penalite,
+                    'remboursement' => $remboursement,
+                    'jour' => $jour,
+                    'id' => $id,
+                ]);
+
+                $this->db->commit();
+                $resteDu = max(0, $penalite - $verse);
+
+                return [
+                    'ok' => true,
+                    'message' => 'Réservation annulée.',
+                    'penalite' => $penalite,
+                    'remboursement' => $remboursement,
+                    'reste_du' => $resteDu,
+                ];
+            } catch (Throwable $exception) {
+                if ($this->db->inTransaction()) {
+                    $this->db->rollBack();
+                }
+                return ['ok' => false, 'message' => 'Annulation impossible: ' . $exception->getMessage()];
+            }
+        }
+
         public function reserver(array $demande, array $devis, string $jour): array {
             $this->db->exec('BEGIN IMMEDIATE');
 

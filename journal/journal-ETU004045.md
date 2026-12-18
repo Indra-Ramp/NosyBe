@@ -29,6 +29,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 9 | 18/12 14h25 | 2 | Creation des tables pour saison et sejour | `9b98484` | | |
 | 10 | 18/12 14h53 | 2 | Validation du sejour minimal R7 | `f071ac5` | | | 
 | 11 | 18/12 16h06 | 2 | Recuperation du pourcentage (R5) | `bc33473` | | |
+| 12 | 18/12 16h20 | 3 | Reservation | `aad26a8` |  |  |
 ## Relectures croisées
 
 À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.

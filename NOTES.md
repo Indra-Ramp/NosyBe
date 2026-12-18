@@ -28,9 +28,16 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Table de décision de l'annulation
 
-| Jours avant l'arrivée | Hors haute saison | Haute saison |
-|---|---|---|
-| | | |
+La nuit d'arrivée seule détermine si les seuils haute saison sont appliqués.
+
+| Palier | Jours hors haute saison | Jours en haute saison | Pourcentage de pénalité |
+|---|---:|---:|---:|
+| Annulation très anticipée | 14 ou plus | 28 ou plus | 0 % |
+| Annulation anticipée | 7 à 13 | 14 à 27 | 30 % |
+| Annulation tardive | 2 à 6 | 4 à 13 | 70 % |
+| Annulation très tardive ou arrivée dépassée | 0 à 1 | 0 à 3 | 100 % |
+
+Cas testés : Rakoto hors haute saison à 14, 7 et 5 jours; Vanille en haute saison à 28, 13, 4 et 3 jours.
 
 ## Réponses aux questions
 

@@ -53,7 +53,30 @@ class ReservationController {
     }
 
     public static function annuler(int|string $id): void {
-        HomeController::page(['message' => ['type' => 'erreur', 'texte' => 'Annulation: fonctionnalité du niveau 3 en cours d’ajout.']]);
+        $jour = self::jourDuFormulaire();
+        $idReservation = filter_var($id, FILTER_VALIDATE_INT);
+
+        if ($idReservation === false || $idReservation < 1) {
+            HomeController::page([
+                'jour' => $jour,
+                'message' => ['type' => 'erreur', 'texte' => 'Numéro de réservation invalide.'],
+            ]);
+            return;
+        }
+
+        $issue = (new Reservation())->annuler((int) $idReservation, $jour);
+        HomeController::page([
+            'jour' => $jour,
+            'message' => [
+                'type' => $issue['ok'] ? 'ok' : 'erreur',
+                'texte' => $issue['ok']
+                    ? $issue['message']
+                        . ' Pénalité: ' . number_format((int) $issue['penalite'], 0, ',', ' ') . ' Ar.'
+                        . ' Remboursement: ' . number_format((int) $issue['remboursement'], 0, ',', ' ') . ' Ar.'
+                        . ' Reste dû: ' . number_format((int) $issue['reste_du'], 0, ',', ' ') . ' Ar.'
+                    : $issue['message'],
+            ],
+        ]);
     }
 
     /** Lit les champs du formulaire de demande de séjour. */
