@@ -20,7 +20,7 @@ use DateTimeImmutable;
             if($depart === null) {
                 return "Date de depart invalide";
             }
-            if(Dates::ecartJours(new DateTimeImmutable()->format('Y-m-d'), $payload['arrivee']) < 0) {
+            if(Dates::ecartJours((new DateTimeImmutable())->format('Y-m-d'), $payload['arrivee']) < 0) {
                 return "La date d'arrivee ne peut pas etre dans le passe";
             }
             if(Dates::ecartJours($payload['arrivee'], $payload['depart']) < 0) {
