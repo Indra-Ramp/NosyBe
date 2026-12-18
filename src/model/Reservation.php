@@ -27,6 +27,25 @@ use DateTimeImmutable;
             }
             return null;
         }
+
+        public function validerCapacite(array $payload) {
+            $nbAdulte = filter_var($payload['adultes'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+            $nbEnfant = filter_var($payload['enfants'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+            if($nbAdulte === false || $nbEnfant === false) {
+                return "Entrez un entier valide pour le nombre d'enfants et adultes";
+            }
+            if($nbAdulte === 0) {
+                return "Il doit y avoir au moins un adulte";
+            }
+            $total = ceil($nbAdulte + $nbEnfant / 2);
+            $bungalow = new Bungalow();
+            $bung = $bungalow->find($payload['id_bungalow']);
+            $capacite = (int) $bung['capacite'];
+            if($total > $capacite) {
+                return "Le total des membres depassent la capacite du bungalow";
+            }
+            return null;
+        }
     }
 
 ?>

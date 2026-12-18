@@ -33,5 +33,9 @@ class ReservationController {
         if($message !== null) {
             HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
         }
+        $message = $model->validerCapacite($data);
+        if($message !== null) {
+            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
+        }
     }
 }
