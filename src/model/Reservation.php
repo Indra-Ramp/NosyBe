@@ -4,6 +4,7 @@
 
 use Bungalows\Dates;
 use DateTimeImmutable;
+use Throwable;
 
     class Reservation extends BaseModel {
         private static int $MAX_NB_NUIT = 30;
@@ -14,21 +15,20 @@ use DateTimeImmutable;
         public function validerDate(array $payload) {
             $arrivee = Dates::lire($payload['arrivee'] ?? '');
             $depart = Dates::lire($payload['depart'] ?? '');
-            if($arrivee === null) {
-                return "Date d'arrivee invalide";
+            if ($arrivee === null || $depart === null) {
+                return 'Date invalide';
             }
-            if($depart === null) {
-                return "Date de depart invalide";
+
+            $jour = $payload['jour'] ?? (new DateTimeImmutable())->format('Y-m-d');
+            if (Dates::ecartJours($jour, $payload['arrivee']) < 0) {
+                return "L'arrivée ne peut pas être dans le passé";
             }
-            if(Dates::ecartJours((new DateTimeImmutable())->format('Y-m-d'), $payload['arrivee']) < 0) {
-                return "La date d'arrivee ne peut pas etre dans le passe";
+            if (Dates::ecartJours($payload['arrivee'], $payload['depart']) <= 0) {
+                return "Le départ doit être strictement après l'arrivée";
             }
-            if(Dates::ecartJours($payload['arrivee'], $payload['depart']) < 0) {
-                return "La date de depart doit etre apres l'arrivee";
+            if (count(Dates::nuits($payload['arrivee'], $payload['depart'])) > Reservation::$MAX_NB_NUIT) {
+                return 'Le séjour ne doit pas dépasser 30 nuits';
             }
-            if(count(Dates::nuits($payload['arrivee'], $payload['depart'])) > Reservation::$MAX_NB_NUIT) {
-                return "La duree du sejour ne doit pas depasser " . Reservation::$MAX_NB_NUIT . " nuits";
-            } 
             return null;
         }
 
@@ -41,7 +41,7 @@ use DateTimeImmutable;
             if($nbAdulte === 0) {
                 return "Il doit y avoir au moins un adulte";
             }
-            $total = ceil($nbAdulte + $nbEnfant / 2);
+            $total = $nbAdulte + intdiv($nbEnfant + 1, 2);
             $bungalow = new Bungalow();
             $bung = $bungalow->find($payload['id_bungalow']);
             $capacite = (int) $bung['capacite'];
@@ -61,34 +61,87 @@ use DateTimeImmutable;
             return null;
         }
 
-        public function estDisponible(int $idBungalow, string $arrivee, string $depart, ?string $idReservation = null): bool {
+        public function estDisponible(int $idBungalow, string $arrivee, string $depart, ?int $idReservation = null): bool {
             $sql = "SELECT COUNT(*) AS total FROM (
-                    SELECT r.id FROM reservation r WHERE r.id_bungalow = :id_reservation
-                                                    AND r.statut = 'CONFIRMEE'
-                                                    AND r.arrivee < :depart_reservation
-                                                    AND r.depart > :arrivee_reservation
-                                                    AND (:ignorer_null IS NULL
-                                                    OR r.id = :ignorer_id)
-
-                    UNION ALL 
-                    SELECT f.id FROM fermeture f WHERE f.id_bungalow = :id_fermeture
-                                                AND f.debut < :depart_fermeture
-                                                AND f.fin > :arrivee_fermeture 
-                                                AND (:ignorer_null IS NULL
-                                                OR f.id = :ignorer_id)) AS conflits";
+                    SELECT r.id FROM reservation r
+                    WHERE r.id_bungalow = :id_reservation
+                      AND r.statut = 'CONFIRMEE'
+                      AND r.arrivee < :depart_reservation
+                      AND r.depart > :arrivee_reservation
+                      AND (:id_a_ignorer IS NULL OR r.id != :id_a_ignorer)
+                    UNION ALL
+                    SELECT f.id FROM fermeture f
+                    WHERE f.id_bungalow = :id_fermeture
+                      AND f.debut < :depart_fermeture
+                      AND f.fin > :arrivee_fermeture
+                    ) AS conflits";
 
             $resultat = $this->query($sql, [
                 'id_reservation' => $idBungalow,
                 'depart_reservation' => $depart,
                 'arrivee_reservation' => $arrivee,
-
+                'id_a_ignorer' => $idReservation,
                 'id_fermeture' => $idBungalow,
                 'depart_fermeture' => $depart,
                 'arrivee_fermeture' => $arrivee,
-                'ignorer_id' => $idReservation
             ])->fetch();
 
-            return (int) $resultat['total'] == 0;
+            return (int) $resultat['total'] === 0;
+        }
+
+        public function reserver(array $demande, array $devis, string $jour): array {
+            $this->db->exec('BEGIN IMMEDIATE');
+
+            try {
+                $bungalow = $this->query(
+                    'SELECT id FROM bungalow WHERE id = :id',
+                    ['id' => $demande['id_bungalow']]
+                )->fetch();
+                if (!$bungalow) {
+                    $this->db->rollBack();
+                    return ['ok' => false, 'message' => 'Le numéro de bungalow est inexistant.'];
+                }
+
+                if (!$this->estDisponible(
+                    $demande['id_bungalow'],
+                    $demande['arrivee'],
+                    $demande['depart']
+                )) {
+                    $this->db->rollBack();
+                    return ['ok' => false, 'message' => 'Ce bungalow est déjà occupé pour cette période.'];
+                }
+
+                $stmt = $this->db->prepare(
+                    'INSERT INTO reservation
+                     (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, statut,
+                      net, taxe, verse, cree_le)
+                     VALUES
+                     (:id_bungalow, :nom_client, :email, :arrivee, :depart, :adultes, :enfants,
+                      \'CONFIRMEE\', :net, :taxe, :verse, :cree_le)'
+                );
+                $stmt->execute([
+                    'id_bungalow' => $demande['id_bungalow'],
+                    'nom_client' => $demande['nom_client'],
+                    'email' => $demande['email'],
+                    'arrivee' => $demande['arrivee'],
+                    'depart' => $demande['depart'],
+                    'adultes' => $demande['adultes'],
+                    'enfants' => $demande['enfants'],
+                    'net' => $devis['net'],
+                    'taxe' => $devis['taxe'],
+                    'verse' => $devis['acompte'],
+                    'cree_le' => $jour,
+                ]);
+
+                $id = (int) $this->db->lastInsertId();
+                $this->db->commit();
+                return ['ok' => true, 'message' => 'Réservation enregistrée.', 'id' => $id];
+            } catch (Throwable $exception) {
+                if ($this->db->inTransaction()) {
+                    $this->db->rollBack();
+                }
+                return ['ok' => false, 'message' => 'Réservation impossible: ' . $exception->getMessage()];
+            }
         }
     }
 

@@ -2,144 +2,178 @@
 
 namespace Bungalows\controllers;
 
-use Bungalows\controllers\HomeController;
+use Bungalows\Dates;
 use Bungalows\model\Bungalow;
 use Bungalows\model\Reservation;
+use Bungalows\model\Sejour;
+use Bungalows\model\Tarification;
 use Flight;
 
 class ReservationController {
-    public static function devis() {
-        // Ity no ampiasaina amin'ilay formulaire
-        $demande = ReservationController::demande();
+    public static function devis(): void {
+        $demande = self::demande();
+        $jour = self::jourDuFormulaire();
+        $analyse = self::analyser($demande, $jour);
 
-        // ReservationController::traiterDevis($demande);
-        // $erreurs = [];
-        $lignes = [];
-        $reservable = false;
-        $reservation = new Reservation();
-
-        $data = ReservationController::demande();
-        $model = new Reservation();
-        $message = $model->validerDate($data);
-        // echo $message;
-        if ($message !== null) {
-            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
-            return;
-        }
-        $message = $model->validerCapacite($data);
-        if ($message !== null) {
-            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
-            return;
-        }
-        if ($reservation->validerDate($demande) !== null) {
-            $message = "Veuillez fournir un bungalow et des dates valides.";
-            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
-            return;
-        } elseif (!ReservationController::bungalowExiste($demande['id_bungalow'])) {
-            $message = "Le bungalow demandé n'existe pas.";
-            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
-            return;
-        } elseif (!ReservationController::estDisponible($demande)) {
-            $message = "Ce bungalow est indisponible pour cette période.";
-            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
-            return;
-        }
-        $reservable = true;
-        $lignes[] = ['Disponibilité', 'Bungalow disponible'];
-        $message = $model->validerSejourMin($data);
-        if ($message !== null) {
-            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
-            return;
-        }
-
-        $home = new HomeController();
-        $home->page([
+        HomeController::page([
             'saisie' => $demande,
-            'jour' => $home->jourDuFormulaire(),
-            'resultat' => [
-                'lignes' => $lignes,
-                'detail' => [],
-                'reservable' => $reservable
-            ],
-            'message' => ['type' => 'ok', 'texte' => 'Demande acceptable']
+            'jour' => $jour,
+            'resultat' => $analyse['resultat'],
+            'message' => empty($analyse['resultat']['erreurs'])
+                ? ['type' => 'ok', 'texte' => 'Demande acceptable']
+                : ['type' => 'erreur', 'texte' => 'La demande présente des erreurs.'],
         ]);
-        // ReservationController::devisMoi();
+    }
+
+    public static function reserver(): void {
+        $demande = self::demande();
+        $jour = self::jourDuFormulaire();
+        $analyse = self::analyser($demande, $jour);
+
+        if (!empty($analyse['resultat']['erreurs'])) {
+            HomeController::page([
+                'saisie' => $demande,
+                'jour' => $jour,
+                'resultat' => $analyse['resultat'],
+                'message' => ['type' => 'erreur', 'texte' => 'Réservation refusée.'],
+            ]);
+            return;
+        }
+
+        $reservation = new Reservation();
+        $issue = $reservation->reserver($demande, $analyse['devis'], $jour);
+        HomeController::page([
+            'saisie' => $demande,
+            'jour' => $jour,
+            'resultat' => $issue['ok']
+                ? ['erreurs' => [], 'lignes' => $analyse['resultat']['lignes'], 'detail' => $analyse['resultat']['detail'], 'reservable' => false]
+                : ['erreurs' => [$issue['message']], 'lignes' => [], 'detail' => [], 'reservable' => false],
+            'message' => ['type' => $issue['ok'] ? 'ok' : 'erreur', 'texte' => $issue['message']],
+        ]);
+    }
+
+    public static function annuler(int|string $id): void {
+        HomeController::page(['message' => ['type' => 'erreur', 'texte' => 'Annulation: fonctionnalité du niveau 3 en cours d’ajout.']]);
     }
 
     /** Lit les champs du formulaire de demande de séjour. */
     public static function demande(): array {
         $d = Flight::request()->data;
         return [
-            'id_bungalow' => (int) $d->id_bungalow,
-            'nom_client' => trim((string) $d->nom_client),
-            'email' => trim((string) $d->email),
-            'arrivee' => (string) $d->arrivee,
-            'depart' => (string) $d->depart,
-            'adultes' => (int) $d->adultes,
-            'enfants' => (int) $d->enfants,
+            'id_bungalow' => filter_var($d->id_bungalow ?? null, FILTER_VALIDATE_INT) ?: 0,
+            'nom_client' => trim((string) ($d->nom_client ?? '')),
+            'email' => trim((string) ($d->email ?? '')),
+            'arrivee' => (string) ($d->arrivee ?? ''),
+            'depart' => (string) ($d->depart ?? ''),
+            'adultes' => $d->adultes ?? '',
+            'enfants' => $d->enfants ?? '',
         ];
     }
 
-    private static function devisMoi() {
-        $data = ReservationController::demande();
-        $model = new Reservation();
-        $message = $model->validerDate($data);
-        // echo $message;
-        if ($message !== null) {
-            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
-        }
-        $message = $model->validerCapacite($data);
-        if ($message !== null) {
-            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
-        }
+    private static function jourDuFormulaire(): string {
+        $d = Flight::request()->data;
+        $jour = trim((string) ($d->jour ?? ''));
+        return $jour !== '' ? $jour : date('Y-m-d');
     }
 
-    private static function bungalowExiste(int $id): bool {
-        foreach ((new Bungalow())->all() as $bungalow) {
-            if ((int) $bungalow['id'] === $id) {
-                return true;
+    private static function analyser(array $demande, string $jour): array {
+        $erreurs = [];
+        $devis = null;
+
+        $jourValide = Dates::lire($jour);
+        if ($jourValide === null) {
+            $erreurs[] = 'Date du jour invalide';
+        }
+
+        $arrivee = Dates::lire($demande['arrivee']);
+        $depart = Dates::lire($demande['depart']);
+        $datesValides = $arrivee !== null && $depart !== null;
+
+        if (!$datesValides) {
+            $erreurs[] = 'Date invalide';
+        } else {
+            if (Dates::ecartJours($jour, $demande['arrivee']) < 0) {
+                $erreurs[] = "L'arrivée est dans le passé";
+            }
+            if (Dates::ecartJours($demande['arrivee'], $demande['depart']) <= 0) {
+                $erreurs[] = 'Le départ doit être strictement après l’arrivée';
+            }
+
+            $nombreNuits = count(Dates::nuits($demande['arrivee'], $demande['depart']));
+            if ($nombreNuits > 30) {
+                $erreurs[] = 'Le séjour ne doit pas dépasser 30 nuits';
             }
         }
 
-        return false;
-    }
-
-    private static function estDisponible(array $demande): bool {
-        return (new Reservation())->estDisponible(
-            $demande['id_bungalow'],
-            $demande['arrivee'],
-            $demande['depart']
-        );
-    }
-
-    public static function traiterDevis(array $demande): void {
-        $erreurs = [];
-        $lignes = [];
-        $reservable = false;
-        $reservation = new Reservation();
-
-        if ($reservation->validerDate($demande) !== null) {
-            $erreurs[] = "Veuillez fournir un bungalow et des dates valides.";
-        } elseif (!ReservationController::bungalowExiste($demande['id_bungalow'])) {
-            $erreurs[] = "Le bungalow demandé n'existe pas.";
-        } elseif (!ReservationController::estDisponible($demande)) {
-            $erreurs[] = "Ce bungalow est indisponible pour cette période.";
+        $adultes = filter_var($demande['adultes'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        $enfants = filter_var($demande['enfants'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        if ($adultes === false || $enfants === false) {
+            $erreurs[] = 'Adultes et enfants doivent être des entiers positifs';
         } else {
-            $reservable = true;
-            $lignes[] = ['Disponibilité', 'Bungalow disponible'];
+            if ($adultes < 1) {
+                $erreurs[] = 'Il faut au moins un adulte';
+            }
+            $places = $adultes + intdiv($enfants + 1, 2);
         }
 
-        $home = new HomeController();
-        $home->page([
-            'saisie' => $demande,
-            'jour' => $home->jourDuFormulaire(),
+        $bungalow = (new Bungalow())->find($demande['id_bungalow']);
+        if ($bungalow === null) {
+            $erreurs[] = 'Le numéro de bungalow est inexistant';
+        } elseif (isset($places) && $places > (int) $bungalow['capacite']) {
+            $erreurs[] = 'Capacité dépassée';
+        }
+
+        if ($datesValides && empty(array_filter($erreurs, static fn($e) => str_contains(strtolower($e), 'date') || str_contains(strtolower($e), 'départ') || str_contains(strtolower($e), 'nuit') || str_contains(strtolower($e), 'adulte') || str_contains(strtolower($e), 'capacité')))) {
+            $minimum = (new Sejour())->getSejourMin(Dates::nuits($demande['arrivee'], $demande['depart']));
+            if (count(Dates::nuits($demande['arrivee'], $demande['depart'])) < $minimum) {
+                $erreurs[] = "Séjour minimal de {$minimum} nuits";
+            }
+            if ($bungalow !== null && !(new Reservation())->estDisponible(
+                $demande['id_bungalow'], $demande['arrivee'], $demande['depart'
+                ]
+            )) {
+                $erreurs[] = 'Bungalow occupé pour cette période';
+            }
+        }
+
+        $reservable = empty($erreurs);
+        $lignes = [];
+        $detail = [];
+
+        if ($reservable) {
+            $devis = (new Tarification())->calculerSejour(
+                (int) $bungalow['prix_base'],
+                $demande['arrivee'],
+                $demande['depart'],
+                (int) $adultes,
+                $demande['email'],
+                $jour
+            );
+            $remise = $devis['remise'];
+            $remiseTexte = $remise['pourcentage'] === 0
+                ? 'aucune'
+                : ($remise['type'] === 'longue_duree' ? 'longue durée' : 'fidélité') . ' ' . $remise['pourcentage'] . ' %';
+
+            $lignes = [
+                ['Nombre de nuits', $devis['nuits']],
+                ['Sous-total', $devis['sous_total']],
+                ['Remise', $remiseTexte],
+                ['Net', $devis['net']],
+                ['Taxe de séjour', $devis['taxe']],
+                ['Total', $devis['net'] + $devis['taxe']],
+                ['Acompte', $devis['acompte']],
+            ];
+            $detail = array_map(static fn(array $n) => [$n['nuit'], $n['prix']], $devis['detail']);
+        }
+
+        return [
             'resultat' => [
                 'erreurs' => $erreurs,
                 'lignes' => $lignes,
-                'detail' => [],
-                'reservable' => $reservable
+                'detail' => $detail,
+                'reservable' => $reservable,
             ],
-            'message' => null
-        ]);
+            'devis' => $devis,
+        ];
     }
 }

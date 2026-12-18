@@ -115,8 +115,8 @@ class Tarification extends BaseModel {
         $saison = $saisonM->getSaison($nuit);
         $prixSaison = $saison['pourcentage'];
         $prixWeekend = $this->weekend($nuit);
-        $amount = ($prixBase * $prixSaison * $prixWeekend) / 10000;
-        return (int) round($amount, 0, PHP_ROUND_HALF_UP);
+        $numerateur = $prixBase * $prixSaison * $prixWeekend;
+        return intdiv($numerateur + 5000, 10000);
     }
 
     public function calculerSejour(int $prixBase, string $arrivee, string $depart, int $adultes, string $email, string $jour): array {

@@ -6,7 +6,7 @@ use Bungalows\Base;
 use PDO;
 
 class BaseModel {
-    private PDO $db;
+    protected PDO $db;
 
     public function __construct() {
         $this->db = Base::ouvrir();
