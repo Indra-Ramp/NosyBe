@@ -50,6 +50,11 @@ use DateTimeImmutable;
             }
             return null;
         }
+
+        public function validerSejourMin(array $payload) {
+            
+        }
+
         public function estDisponible(int $idBungalow, string $arrivee, string $depart, ?string $idReservation = null): bool {
             $sql = "SELECT COUNT(*) AS total FROM (
                     SELECT r.id FROM reservation r WHERE r.id_bungalow = :id_reservation
