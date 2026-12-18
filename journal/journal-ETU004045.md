@@ -24,6 +24,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 4 | 18/12 12h30 | 1 | Controle de nombres (R3 et R4 pour la necessite d'au moins un adulte) | `4b85534` | saisie correcte, 0 adulte, 5 personnes pour Ylang (3 places), 1 adulte + 2 enfants pour Ylang (accepte car 2 enfants -> une place) | |
 | 5 | 18/12 12h38 | 1 | Nombre nuits limite (R4) | `39cf43f` | Un sejour + de 30 jours | |
 | 6 | 18/12 12H52 | 1 | Assemblage du code + resolution de conflits | `3b78eee` | | |
+| 7 | 18/12 13h37 | 1 | Correction de l'affichage d'erreur | `be43ace` |||
 
 ## Relectures croisées
 
