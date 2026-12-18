@@ -1,7 +1,8 @@
 <?php
 
 namespace Bungalows\model;
-
+    use Bungalows\Dates;
+use Bungalows\model\BaseModel;
 use DateTimeImmutable;
 
 class Tarification extends BaseModel {
