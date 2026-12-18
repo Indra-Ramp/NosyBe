@@ -50,16 +50,21 @@ use DateTimeImmutable;
             }
             return null;
         }
-        public function estDisponible(int $idBungalow, string $arrivee, string $depart): bool {
+        public function estDisponible(int $idBungalow, string $arrivee, string $depart, ?string $idReservation = null): bool {
             $sql = "SELECT COUNT(*) AS total FROM (
                     SELECT r.id FROM reservation r WHERE r.id_bungalow = :id_reservation
                                                     AND r.statut = 'CONFIRMEE'
                                                     AND r.arrivee < :depart_reservation
                                                     AND r.depart > :arrivee_reservation
+                                                    AND (:ignorer_null IS NULL
+                                                    OR r.id = :ignorer_id)
+
                     UNION ALL 
                     SELECT f.id FROM fermeture f WHERE f.id_bungalow = :id_fermeture
                                                 AND f.debut < :depart_fermeture
-                                                AND f.fin > :arrivee_fermeture ) AS conflits";
+                                                AND f.fin > :arrivee_fermeture )
+                                                AND (:ignorer_null IS NULL
+                                                OR r.id = :ignorer_id) AS conflits";
 
             $resultat = $resultat = $this->query($sql, [
                 'id_reservation' => $idBungalow,
