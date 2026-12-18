@@ -73,7 +73,8 @@ use DateTimeImmutable;
 
                 'id_fermeture' => $idBungalow,
                 'depart_fermeture' => $depart,
-                'arrivee_fermeture' => $arrivee
+                'arrivee_fermeture' => $arrivee,
+                'ignorer_id' => $idReservation
             ])->fetch();
 
             return (int) $resultat['total'] == 0;
