@@ -10,7 +10,7 @@ use DateTimeImmutable;
             return $this->query("SELECT r.*, b.nom AS bungalow FROM reservation r JOIN bungalow b ON b.id = r.id_bungalow ORDER BY r.arrivee, r.id")->fetchAll();
         }
 
-        public function valider(array $payload) {
+        public function validerDate(array $payload) {
             $arrivee = Dates::lire($payload['arrivee'] ?? '');
             $depart = Dates::lire($payload['depart'] ?? '');
             if($arrivee === null) {
