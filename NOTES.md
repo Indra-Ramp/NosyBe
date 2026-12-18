@@ -14,6 +14,11 @@
 ## Architecture choisie
 
 Classes créées dans `src/` et rôle de chacune (une ligne par classe).
+- `controllers/HomeController`: Le controleur de la page d'accueil
+- `controllers/ReservationController`: Le controleur POST de la formulaire
+- `model/BaseModel`: La classe de base des modeles avec des methodes partagees
+- `model/Bungalow`: La classe d'acces a la table bungalow avec les validations
+- `model/Reservation`: La classe d'acces a la table reservation avec les validations
 
 ## Cas limites repérés (au moins 5)
 
