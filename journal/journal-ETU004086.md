@@ -30,7 +30,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 10 | 18/12 15h20| 2 | Acompte | `b89196d` | J'ai change les donnees de teste dans test_R8.php | |
 | 11 | 18/12 15h45| 2 | Qui rassemble tout | `8316803` | J'ai change les donnees de teste dans test_R8.php | |
 | 12 | 18/12 16h00| 2 | Reponse aux quesions 3 et 4 et teste des donnees fictifs | `0c6cbf0` | J'ai change les donnees de teste dans test_R8.php | |
-| 13 | 18/12 16h| 3 | | `` | | |
+| 13 | 18/12 16h46| 3 | Reponses aux questions dans tp-etudiant| `` | | |
 
 ## Relectures croisées
 
