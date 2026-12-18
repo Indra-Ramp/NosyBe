@@ -3,12 +3,7 @@
     namespace Bungalows\model;
 
     class Tarification extends BaseModel{
-        public function calculerRemiseLongueDuree(
-            int $sousTotal,
-            int $nombreNuits
-        ): array {
-
-            // 1. Déterminer le pourcentage de remise
+        public function calculerRemiseLongueDuree(int $sousTotal, int $nombreNuits): array {
             $pourcentage = 0;
 
             if ($nombreNuits >= 14) {
@@ -17,17 +12,9 @@
                 $pourcentage = 10;
             }
 
-            // 2. Calculer le montant de la remise
-            $montantRemise = intdiv(
-                $sousTotal * $pourcentage + 50,
-                100
-            );
+            $montantRemise = intdiv($sousTotal * $pourcentage + 50, 100);
 
-            // 3. Retourner les résultats
-            return [
-                'pourcentage' => $pourcentage,
-                'montant' => $montantRemise
-            ];
+            return ['pourcentage' => $pourcentage, 'montant' => $montantRemise];
         }
 
         public function compterSejoursTermines(string $email, string $jour): int {
@@ -71,5 +58,25 @@
 
             return ['pourcentage' => $pourcentage, 'montant' => $montant];
         }
+
+        public function choisirRemise(int $sousTotal, array $remiseLongueDuree, array $remiseFidelite): array {
+            $pourcentageLongueDuree = $remiseLongueDuree['pourcentage'];
+            $pourcentageFidelite = $remiseFidelite['pourcentage'];
+
+            if ($pourcentageLongueDuree >= $pourcentageFidelite) {
+                $type = 'longue_duree';
+                $pourcentage = $pourcentageLongueDuree;
+
+            } else {
+                $type = 'fidelite';
+                $pourcentage = $pourcentageFidelite;
+            }
+
+            // 3 - Arrondi a l'Ar
+            $montant = intdiv($sousTotal * $pourcentage + 50, 100);
+
+            return ['type' => $type, 'pourcentage' => $pourcentage,'montant' => $montant];
+        }
     }
+
 ?>

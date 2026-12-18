@@ -7,80 +7,53 @@ use Bungalows\model\Tarification;
 
 $tarification = new Tarification();
 
-$jour = '2026-12-18';
+$sousTotal = 1000000;
 
-// TEST 1 : Client Faly (5 séjours terminés)
-echo "TEST 1 : Faly\n";
+// TEST 1 : Longue durée supérieure
+echo "\nTEST 1 : Longue durée supérieure\n";
 
-$resultat1 = $tarification->calculerRemiseFidelite(
-    936000,
-    'Faly@exemple.mg',
-    $jour,
-    [
-        '2027-02-08',
-        '2027-02-09',
-        '2027-02-10',
-        '2027-02-11',
-        '2027-02-12'
-    ]
+$resultat1 = $tarification->choisirRemise(
+    $sousTotal,
+    ['pourcentage' => 15, 'montant' => 150000],
+    ['pourcentage' => 8, 'montant' => 80000]
 );
 
 print_r($resultat1);
 
 
-// TEST 2 : Client Rakoto (2 séjours terminés)
-echo "\nTEST 2 : Rakoto\n";
+// TEST 2 : Fidélité supérieure
+echo "\nTEST 2 : Fidélité supérieure\n";
 
-$resultat2 = $tarification->calculerRemiseFidelite(
-    936000,
-    ' rakoto@exemple.mg ',
-    $jour,
-    [
-        '2027-02-08',
-        '2027-02-09',
-        '2027-02-10',
-        '2027-02-11',
-        '2027-02-12'
-    ]
+$resultat2 = $tarification->choisirRemise(
+    $sousTotal,
+    ['pourcentage' => 5, 'montant' => 50000],
+    ['pourcentage' => 8, 'montant' => 80000]
 );
 
 print_r($resultat2);
 
 
-// TEST 3 : Client inconnu (0 séjour terminé)
-echo "\nTEST 3 : Client inconnu\n";
+// TEST 3 : Égalité des pourcentages
+echo "\nTEST 3 : Égalité\n";
 
-$resultat3 = $tarification->calculerRemiseFidelite(
-    936000,
-    'inconnu@exemple.mg',
-    $jour,
-    [
-        '2027-02-08',
-        '2027-02-09',
-        '2027-02-10',
-        '2027-02-11',
-        '2027-02-12'
-    ]
+$resultat3 = $tarification->choisirRemise(
+    $sousTotal,
+    ['pourcentage' => 10, 'montant' => 100000],
+    ['pourcentage' => 10, 'montant' => 100000]
 );
 
 print_r($resultat3);
 
 
-// TEST 4 : Séjour en haute saison
-echo "\nTEST 4 : Haute saison\n";
+// TEST 4 : Aucune remise
+echo "\nTEST 4 : Aucune remise\n";
 
-$resultat4 = $tarification->calculerRemiseFidelite(
-    1350000,
-    'faly@exemple.mg',
-    $jour,
-    [
-        '2027-07-13',
-        '2027-07-14',
-        '2027-07-15',
-        '2027-07-16',
-        '2027-07-17'
-    ]
+$resultat4 = $tarification->choisirRemise(
+    $sousTotal,
+    ['pourcentage' => 0, 'montant' => 0],
+    ['pourcentage' => 0, 'montant' => 0]
 );
 
 print_r($resultat4);
+
 ?>
