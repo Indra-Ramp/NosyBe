@@ -2,16 +2,17 @@
 
 namespace Bungalows\controllers;
 
+use Bungalows\model\Reservation;
 use Flight;
 
 class ReservationController {
-    public function devis() {
+    public static function devis() {
         // Ity no ampiasaina amin'ilay formulaire
-        $this->devisMoi();
+        ReservationController::devisMoi();
     }
 
     /** Lit les champs du formulaire de demande de séjour. */
-    public function demande(): array {
+    public static function demande(): array {
         $d = Flight::request()->data;
         return [
             'id_bungalow' => (int) $d->id_bungalow,
@@ -24,7 +25,13 @@ class ReservationController {
         ];
     }
 
-    private function devisMoi() {
-        var_dump($this->demande());
+    private static function devisMoi() {
+        $data = ReservationController::demande();
+        $model = new Reservation();
+        $message = $model->valider($data);
+        // echo $message;
+        if($message !== null) {
+            HomeController::page(['message' => ['type' => 'erreur', 'texte' => $message], 'saisie' => $data]);
+        }
     }
 }

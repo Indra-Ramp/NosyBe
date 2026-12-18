@@ -7,6 +7,11 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+Flight::set('flight.log_errors', true);
+Flight::set('flight.handle_errors', false);
 
 /**
  * Affiche la page. Variables transmises à la vue (toutes facultatives) :
