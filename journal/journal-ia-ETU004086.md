@@ -21,8 +21,13 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 |---|---|---|---|---|---|---|---|
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
 | 1 | 18/12 | chatGPT | qu'est ce qu'on demande de la disponibilite ? | modifiee | adaptation avec le code| relecture | `5c78164`|
-| 2 | | | | | | | |
+| 2 | 14:13 | chatGPT | Generer des donnees de teste pour la fonction que j'ai cree | gardee| | relecture | `a2a3757`|
 | 3 | | | | | | | |
+| 4 | | | | | | | |
+| 5 | | | | | | | |
+| 6 | | | | | | | |
+| 7 | | | | | | | |
+| 8 | | | | | | | |
 
 ## Bilan personnel (trois à cinq lignes)
 

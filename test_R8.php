@@ -7,32 +7,80 @@ use Bungalows\model\Tarification;
 
 $tarification = new Tarification();
 
-// TEST 1 : 5 nuits
-$resultat1 = $tarification->calculerRemiseLongueDuree(
-    500000,
-    5
+$jour = '2026-12-18';
+
+// TEST 1 : Client Faly (5 séjours terminés)
+echo "TEST 1 : Faly\n";
+
+$resultat1 = $tarification->calculerRemiseFidelite(
+    936000,
+    'Faly@exemple.mg',
+    $jour,
+    [
+        '2027-02-08',
+        '2027-02-09',
+        '2027-02-10',
+        '2027-02-11',
+        '2027-02-12'
+    ]
 );
 
-echo "TEST 1 : ";
 print_r($resultat1);
 
 
-// TEST 2 : 7 nuits
-$resultat2 = $tarification->calculerRemiseLongueDuree(
-    700000,
-    7
+// TEST 2 : Client Rakoto (2 séjours terminés)
+echo "\nTEST 2 : Rakoto\n";
+
+$resultat2 = $tarification->calculerRemiseFidelite(
+    936000,
+    ' rakoto@exemple.mg ',
+    $jour,
+    [
+        '2027-02-08',
+        '2027-02-09',
+        '2027-02-10',
+        '2027-02-11',
+        '2027-02-12'
+    ]
 );
 
-echo "TEST 2 : ";
 print_r($resultat2);
 
 
-// TEST 3 : 14 nuits
-$resultat3 = $tarification->calculerRemiseLongueDuree(
-    1400000,
-    14
+// TEST 3 : Client inconnu (0 séjour terminé)
+echo "\nTEST 3 : Client inconnu\n";
+
+$resultat3 = $tarification->calculerRemiseFidelite(
+    936000,
+    'inconnu@exemple.mg',
+    $jour,
+    [
+        '2027-02-08',
+        '2027-02-09',
+        '2027-02-10',
+        '2027-02-11',
+        '2027-02-12'
+    ]
 );
 
-echo "TEST 3 : ";
 print_r($resultat3);
 
+
+// TEST 4 : Séjour en haute saison
+echo "\nTEST 4 : Haute saison\n";
+
+$resultat4 = $tarification->calculerRemiseFidelite(
+    1350000,
+    'faly@exemple.mg',
+    $jour,
+    [
+        '2027-07-13',
+        '2027-07-14',
+        '2027-07-15',
+        '2027-07-16',
+        '2027-07-17'
+    ]
+);
+
+print_r($resultat4);
+?>

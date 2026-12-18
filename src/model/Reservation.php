@@ -66,7 +66,7 @@ use DateTimeImmutable;
                                                 AND (:ignorer_null IS NULL
                                                 OR r.id = :ignorer_id) AS conflits";
 
-            $resultat = $resultat = $this->query($sql, [
+            $resultat = $this->query($sql, [
                 'id_reservation' => $idBungalow,
                 'depart_reservation' => $depart,
                 'arrivee_reservation' => $arrivee,
