@@ -1,8 +1,8 @@
 # Journal de bord individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** RAMPARANY Indra
+**Numéro étudiant :** ETU004086
+**Binôme avec :** RAOBELINA Nomenjanahary Elia (ETU004045)
 
 ## Mode d'emploi
 
