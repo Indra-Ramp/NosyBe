@@ -77,6 +77,13 @@
 
             return ['type' => $type, 'pourcentage' => $pourcentage,'montant' => $montant];
         }
+
+        public function calculerTaxe(int $adultes, int $nombreNuits): int {
+            $nuitsTaxables = min($nombreNuits, 7);
+            $taxe = $adultes * $nuitsTaxables * 2000;
+
+            return $taxe;
+        }
     }
 
 ?>

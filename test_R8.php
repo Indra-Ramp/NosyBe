@@ -7,53 +7,42 @@ use Bungalows\model\Tarification;
 
 $tarification = new Tarification();
 
-$sousTotal = 1000000;
+// TEST 1 : 1 adulte, 3 nuits
+echo "\nTEST 1 : 1 adulte, 3 nuits\n";
 
-// TEST 1 : Longue durée supérieure
-echo "\nTEST 1 : Longue durée supérieure\n";
+$resultat1 = $tarification->calculerTaxe(1, 3);
 
-$resultat1 = $tarification->choisirRemise(
-    $sousTotal,
-    ['pourcentage' => 15, 'montant' => 150000],
-    ['pourcentage' => 8, 'montant' => 80000]
-);
-
-print_r($resultat1);
+echo "Taxe : " . $resultat1 . " Ar\n";
 
 
-// TEST 2 : Fidélité supérieure
-echo "\nTEST 2 : Fidélité supérieure\n";
+// TEST 2 : 2 adultes, 5 nuits
+echo "\nTEST 2 : 2 adultes, 5 nuits\n";
 
-$resultat2 = $tarification->choisirRemise(
-    $sousTotal,
-    ['pourcentage' => 5, 'montant' => 50000],
-    ['pourcentage' => 8, 'montant' => 80000]
-);
+$resultat2 = $tarification->calculerTaxe(2, 5);
 
-print_r($resultat2);
+echo "Taxe : " . $resultat2 . " Ar\n";
 
 
-// TEST 3 : Égalité des pourcentages
-echo "\nTEST 3 : Égalité\n";
+// TEST 3 : 2 adultes, 7 nuits
+echo "\nTEST 3 : 2 adultes, 7 nuits\n";
 
-$resultat3 = $tarification->choisirRemise(
-    $sousTotal,
-    ['pourcentage' => 10, 'montant' => 100000],
-    ['pourcentage' => 10, 'montant' => 100000]
-);
+$resultat3 = $tarification->calculerTaxe(2, 7);
 
-print_r($resultat3);
+echo "Taxe : " . $resultat3 . " Ar\n";
 
 
-// TEST 4 : Aucune remise
-echo "\nTEST 4 : Aucune remise\n";
+// TEST 4 : 2 adultes, 10 nuits
+echo "\nTEST 4 : 2 adultes, 10 nuits\n";
 
-$resultat4 = $tarification->choisirRemise(
-    $sousTotal,
-    ['pourcentage' => 0, 'montant' => 0],
-    ['pourcentage' => 0, 'montant' => 0]
-);
+$resultat4 = $tarification->calculerTaxe(2, 10);
 
-print_r($resultat4);
+echo "Taxe : " . $resultat4 . " Ar\n";
 
+
+// TEST 5 : 4 adultes, 10 nuits
+echo "\nTEST 5 : 4 adultes, 10 nuits\n";
+
+$resultat5 = $tarification->calculerTaxe(4, 10);
+
+echo "Taxe : " . $resultat5 . " Ar\n";
 ?>

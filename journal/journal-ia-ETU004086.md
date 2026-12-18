@@ -23,7 +23,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 1 | 18/12 | chatGPT | qu'est ce qu'on demande de la disponibilite ? | modifiee | adaptation avec le code| relecture | `5c78164`|
 | 2 | 14:13 | chatGPT | Generer des donnees de teste pour la fonction que j'ai cree | gardee| | relecture | `a2a3757`|
 | 3 | 14:35 | chatGPT | Generer des donnees de teste pour la fonction que j'ai cree | gardee| | relecture | `71813a6` |
-| 4 | | | | | | | |
+| 4 | 14:59 | chatGPT | Generer des donnees de teste pour la fonction que j'ai cree | gardee| | relecture| `0e10ee6` |
 | 5 | | | | | | | |
 | 6 | | | | | | | |
 | 7 | | | | | | | |
