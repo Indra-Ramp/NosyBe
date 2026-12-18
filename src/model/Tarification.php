@@ -1,8 +1,9 @@
 <?php
 
 namespace Bungalows\model;
-    use Bungalows\Dates;
-use Bungalows\model\BaseModel;
+
+use Bungalows\Dates;
+
 use DateTimeImmutable;
 
 class Tarification extends BaseModel {
@@ -32,7 +33,29 @@ class Tarification extends BaseModel {
         ])->fetch();
 
         return (int) $resultat['total'];
+        return (int) $resultat['total'];
     }
+
+    public function calculerTaxe(int $adultes, int $nombreNuits): int {
+        $nuitsTaxables = min($nombreNuits, 7);
+        $taxe = $adultes * $nuitsTaxables * 2000;
+
+        return $taxe;
+    }
+
+    public function calculerAcompte(int $net, string $arrivee, string $jour): int {
+        $joursAvantArrivee = Dates::ecartJours($jour, $arrivee);
+
+        if ($joursAvantArrivee < 7) {
+            return $net;
+        }
+
+        // 30 % du net
+        $acompte = intdiv($net * 30 + 99999, 100000) * 1000;
+
+        return min($acompte, $net);
+    }
+
 
     private function estHauteSaison(string $nuit): bool {
         $saisonM = new Saison();
