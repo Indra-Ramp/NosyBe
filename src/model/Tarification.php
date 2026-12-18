@@ -2,6 +2,8 @@
     
     namespace Bungalows\model;
 
+    use Bungalows\Dates;
+
     class Tarification extends BaseModel{
         public function calculerRemiseLongueDuree(int $sousTotal, int $nombreNuits): array {
             $pourcentage = 0;
@@ -83,6 +85,19 @@
             $taxe = $adultes * $nuitsTaxables * 2000;
 
             return $taxe;
+        }
+
+        public function calculerAcompte(int $net, string $arrivee, string $jour): int {
+            $joursAvantArrivee = Dates::ecartJours($jour, $arrivee);
+
+            if ($joursAvantArrivee < 7) {
+                return $net;
+            }
+
+            // 30 % du net
+            $acompte = intdiv($net * 30 + 99999,100000) * 1000;
+
+            return min($acompte, $net);
         }
     }
 

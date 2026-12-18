@@ -24,7 +24,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 2 | 14:13 | chatGPT | Generer des donnees de teste pour la fonction que j'ai cree | gardee| | relecture | `a2a3757`|
 | 3 | 14:35 | chatGPT | Generer des donnees de teste pour la fonction que j'ai cree | gardee| | relecture | `71813a6` |
 | 4 | 14:59 | chatGPT | Generer des donnees de teste pour la fonction que j'ai cree | gardee| | relecture| `0e10ee6` |
-| 5 | | | | | | | |
+| 5 | 15:11 | chatGPT | | | | | `d43cd20`|
 | 6 | | | | | | | |
 | 7 | | | | | | | |
 | 8 | | | | | | | |

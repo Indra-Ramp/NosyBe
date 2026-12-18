@@ -7,42 +7,64 @@ use Bungalows\model\Tarification;
 
 $tarification = new Tarification();
 
-// TEST 1 : 1 adulte, 3 nuits
-echo "\nTEST 1 : 1 adulte, 3 nuits\n";
+$jour = '2026-12-18';
 
-$resultat1 = $tarification->calculerTaxe(1, 3);
+// TEST 1 : Arrivée dans 10 jours
+echo "\nTEST 1 : Arrivée dans 10 jours\n";
 
-echo "Taxe : " . $resultat1 . " Ar\n";
+$resultat1 = $tarification->calculerAcompte(
+    500000,
+    '2026-12-28',
+    $jour
+);
 
-
-// TEST 2 : 2 adultes, 5 nuits
-echo "\nTEST 2 : 2 adultes, 5 nuits\n";
-
-$resultat2 = $tarification->calculerTaxe(2, 5);
-
-echo "Taxe : " . $resultat2 . " Ar\n";
+echo "Acompte : " . $resultat1 . " Ar\n";
 
 
-// TEST 3 : 2 adultes, 7 nuits
-echo "\nTEST 3 : 2 adultes, 7 nuits\n";
+// TEST 2 : Arrivée dans exactement 7 jours
+echo "\nTEST 2 : Arrivée dans 7 jours\n";
 
-$resultat3 = $tarification->calculerTaxe(2, 7);
+$resultat2 = $tarification->calculerAcompte(
+    500000,
+    '2026-12-25',
+    $jour
+);
 
-echo "Taxe : " . $resultat3 . " Ar\n";
-
-
-// TEST 4 : 2 adultes, 10 nuits
-echo "\nTEST 4 : 2 adultes, 10 nuits\n";
-
-$resultat4 = $tarification->calculerTaxe(2, 10);
-
-echo "Taxe : " . $resultat4 . " Ar\n";
+echo "Acompte : " . $resultat2 . " Ar\n";
 
 
-// TEST 5 : 4 adultes, 10 nuits
-echo "\nTEST 5 : 4 adultes, 10 nuits\n";
+// TEST 3 : Arrivée dans 5 jours
+echo "\nTEST 3 : Arrivée dans 5 jours\n";
 
-$resultat5 = $tarification->calculerTaxe(4, 10);
+$resultat3 = $tarification->calculerAcompte(
+    500000,
+    '2026-12-23',
+    $jour
+);
 
-echo "Taxe : " . $resultat5 . " Ar\n";
+echo "Acompte : " . $resultat3 . " Ar\n";
+
+
+// TEST 4 : Vérification de l'arrondi supérieur
+echo "\nTEST 4 : Arrondi supérieur\n";
+
+$resultat4 = $tarification->calculerAcompte(
+    555555,
+    '2026-12-28',
+    $jour
+);
+
+echo "Acompte : " . $resultat4 . " Ar\n";
+
+
+// TEST 5 : Vérification du plafond
+echo "\nTEST 5 : Vérification du plafond\n";
+
+$resultat5 = $tarification->calculerAcompte(
+    1000,
+    '2026-12-28',
+    $jour
+);
+
+echo "Acompte : " . $resultat5 . " Ar\n";
 ?>

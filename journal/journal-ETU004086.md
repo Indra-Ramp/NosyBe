@@ -25,9 +25,9 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 5 | 18/12 10h48| 1 | Disponibilites | `5c78164` | | |
 | 6 | 18/12 14h13| 2 | Remise de longue duree| `a2a3757` | Les trois test dans php_R8.php| |
 | 7 | 18/12 14h36 | 2 | Remise de fidelite| `71813a6` | J'ai change les donnees de teste dans test_R8.php| |
-| 8 | 18/12 14h59| 2 | | `0e10ee6` | Les remise s'accumulent | |
-| 7 | 18/12 14h| 2 | | `` | | |
-| 7 | 18/12 14h| 2 | | `` | | |
+| 8 | 18/12 14h59| 2 | Les remise ne s'accumulent pas| `0e10ee6` | J'ai change les donnees de teste dans test_R8.php| |
+| 9 | 18/12 15h11 | 2 | Taxe de sejour| `d43cd20` | J'ai change les donnees de teste dans test_R8.php | |
+| 10 | 18/12 15h20| 2 | | `` | | |
 | 7 | 18/12 14h| 2 | | `` | | |
 | 7 | 18/12 14h| 2 | | `` | | |
 | 8 | 18/12 10h48| 0 | | `` | | |
